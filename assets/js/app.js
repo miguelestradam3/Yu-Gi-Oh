@@ -11,6 +11,7 @@ const statusContainer = document.getElementById("status");
 const cardsContainer = document.getElementById("cards");
 
 let searchDebounceTimeout;
+let initialCardsLoaded = false;
 
 async function fetchAndDisplayCards() {
     const name = searchInput ? searchInput.value.trim() : "";
@@ -38,6 +39,17 @@ async function fetchAndDisplayCards() {
         level,
         sort: sortBy
     });
+
+    if (!initialCardsLoaded) {
+        initialCardsLoaded = true;
+        const pageLoader = document.getElementById("page-loader");
+        if (pageLoader) {
+            pageLoader.classList.add("is-hidden");
+            pageLoader.addEventListener("transitionend", () => pageLoader.remove(), { once: true });
+            // Remove it even when transitions are disabled or unavailable.
+            window.setTimeout(() => pageLoader.remove(), 500);
+        }
+    }
 
     if (!cards || cards.length === 0) {
         if (statusContainer) {
